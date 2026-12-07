@@ -1,0 +1,19 @@
+{
+  "name": "ai-led-delivery",
+  "private": true,
+  "workspaces": [
+    "QA/E2E-Automation-Framework"
+  ],
+  "scripts": {
+    "start:ado": "npm run --workspace=ai-enabled-test-automation-framework start:ado --",
+    "start:d365": "npm run --workspace=ai-enabled-test-automation-framework start:d365 --",
+    "start:playwright": "npm run --workspace=ai-enabled-test-automation-framework start:playwright --",
+    "start:all": "npm run --workspace=ai-enabled-test-automation-framework start:all --",
+    "test": "npm run --workspace=ai-enabled-test-automation-framework test --",
+    "test:unit": "npm run --workspace=ai-enabled-test-automation-framework test:unit --",
+    "test:integration": "npm run --workspace=ai-enabled-test-automation-framework test:integration --",
+    "validate:schemas": "npm run --workspace=ai-enabled-test-automation-framework validate:schemas --",
+    "playwright:test": "npm run --workspace=ai-enabled-test-automation-framework playwright:test --",
+    "lint": "npm run --workspace=ai-enabled-test-automation-framework lint --"
+  }
+}

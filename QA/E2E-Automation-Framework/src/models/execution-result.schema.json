@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ExecutionResult",
+  "title": "ExecutionResult",
+  "description": "Result of executing a test case, with evidence and structured comment",
+  "type": "object",
+  "required": ["externalKey", "status", "durationMs"],
+  "properties": {
+    "externalKey": {
+      "type": "string",
+      "description": "Matches TestCaseDesign.externalKey for correlation"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["Passed", "Failed", "Blocked", "NotApplicable", "Paused", "InProgress"]
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "screenshots": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "File paths or base64-encoded screenshot data"
+        },
+        "trace": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "File paths to Playwright trace archives"
+        },
+        "log": {
+          "type": "string",
+          "description": "Execution log output"
+        }
+      },
+      "additionalProperties": false
+    },
+    "comment": {
+      "type": "string",
+      "description": "Structured execution summary for ADO comment"
+    },
+    "stepResults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stepIndex", "status"],
+        "properties": {
+          "stepIndex": { "type": "integer", "minimum": 0 },
+          "status": { "type": "string", "enum": ["Passed", "Failed", "Blocked"] },
+          "actual": { "type": "string" },
+          "errorMessage": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "description": "Per-step results for granular ADO reporting"
+    }
+  },
+  "additionalProperties": false
+}

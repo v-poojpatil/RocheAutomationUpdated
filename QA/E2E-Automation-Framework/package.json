@@ -1,0 +1,55 @@
+{
+  "name": "ai-enabled-test-automation-framework",
+  "version": "1.0.0",
+  "description": "AI Enabled Test Automation Framework — Agentic QA Platform for Dynamics 365 CE",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start:ado": "node scripts/start-ado-server.js",
+    "start:d365": "node scripts/start-d365-server.js",
+    "start:playwright": "node scripts/start-playwright-server.js",
+    "start:all": "node scripts/start-all-servers.js",
+    "test": "node --experimental-vm-modules node_modules/.bin/jest",
+    "test:unit": "node --experimental-vm-modules node_modules/.bin/jest tests/unit",
+    "test:integration": "node --experimental-vm-modules node_modules/.bin/jest tests/integration",
+    "validate:schemas": "node src/utils/validator.js --check",
+    "playwright:test": "node node_modules/@playwright/test/cli.js test --config=playwright-tests/playwright.config.js",
+    "lint": "eslint src/ tests/"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.30.0",
+    "@azure/identity": "^4.5.0",
+    "@azure/msal-node": "^7.1.1",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "ajv": "^8.17.0",
+    "ajv-formats": "^3.0.0",
+    "express": "^4.21.0",
+    "handlebars": "^4.7.8",
+    "html-to-text": "^9.0.5",
+    "openai": "^4.73.0",
+    "otpauth": "^9.5.0",
+    "pino": "^9.5.0",
+    "pino-pretty": "^13.0.0",
+    "xml2js": "^0.6.2"
+  },
+  "devDependencies": {
+    "@jest/globals": "^30.5.2",
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^18.19.130",
+    "eslint": "^9.15.0",
+    "jest": "^30.5.2"
+  },
+  "keywords": [
+    "dynamics-365",
+    "d365-ce",
+    "dataverse",
+    "mcp",
+    "test-automation",
+    "playwright",
+    "azure-devops",
+    "copilot"
+  ],
+  "license": "MIT"
+}

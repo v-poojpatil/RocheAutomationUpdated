@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "TestCaseDesign",
+  "title": "TestCaseDesign",
+  "description": "A strict test case contract used for validated generation and downstream ADO mapping",
+  "type": "object",
+  "required": [
+    "externalKey",
+    "title",
+    "type",
+    "priority",
+    "executionMode",
+    "automationFeasibility",
+    "tags",
+    "preconditions",
+    "steps",
+    "expectedResult",
+    "traceability"
+  ],
+  "properties": {
+    "externalKey": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "description": "Deterministic idempotency key (typically SHA256-derived)"
+    },
+    "title": { "type": "string", "minLength": 10, "maxLength": 180 },
+    "type": {
+      "type": "string",
+      "enum": ["positive", "negative", "boundary", "security", "integration"]
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["P1", "P2", "P3"],
+      "description": "Risk-based priority (P1 highest)"
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 64
+      },
+      "description": "Classification tags used for suite composition"
+    },
+    "executionMode": {
+      "type": "string",
+      "enum": ["ui", "api", "hybrid"],
+      "description": "Execution routing mode"
+    },
+    "automationFeasibility": {
+      "type": "string",
+      "enum": ["high", "medium", "low"],
+      "description": "Estimated feasibility for automation"
+    },
+    "preconditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 3, "maxLength": 500 }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["order", "action", "expected"],
+        "properties": {
+          "order": { "type": "integer", "minimum": 1 },
+          "action": { "type": "string", "minLength": 3, "maxLength": 500 },
+          "expected": { "type": "string", "minLength": 3, "maxLength": 500 },
+          "data": { "type": "string", "maxLength": 300 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "expectedResult": { "type": "string", "minLength": 5, "maxLength": 600 },
+    "traceability": {
+      "type": "object",
+      "required": ["storyId", "acceptanceCriteriaIds"],
+      "properties": {
+        "storyId": { "type": "integer", "minimum": 1 },
+        "acceptanceCriteriaIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^AC[0-9]+$"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

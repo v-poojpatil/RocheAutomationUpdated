@@ -1,0 +1,81 @@
+Generate test case designs for the following D365 CE user story.
+
+## Target Application
+
+{{#if appName}}
+**App**: {{appName}} (App ID: {{appId}})
+{{/if}}
+**Environment**: {{envUrl}}
+
+## User Story
+
+**ID**: {{storyId}}
+**Title**: {{storyTitle}}
+**Description**: {{storyDescription}}
+
+## Acceptance Criteria
+
+{{#each acceptanceCriteria}}
+**AC{{@index}}**: {{this}}
+{{/each}}
+
+## Design References
+
+{{#if designRefs.fddLinks.length}}
+**FDD Links**: {{#each designRefs.fddLinks}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}
+{{/if}}
+{{#if designRefs.tddLinks.length}}
+**TDD Links**: {{#each designRefs.tddLinks}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}
+{{/if}}
+
+## D365 CE Context
+
+### Entity Metadata
+{{#if entityMetadata}}
+**Entity**: {{entityMetadata.logicalName}}
+**Key Fields**:
+{{#each entityMetadata.fields}}
+- {{this.logicalName}} ({{this.type}}) {{#if this.required}}[REQUIRED]{{/if}} {{#if this.maxLength}}[maxLength: {{this.maxLength}}]{{/if}}
+{{/each}}
+{{/if}}
+
+### Form Layout
+{{#if formLayout}}
+**Form**: {{formLayout.form}}
+**Visible Fields by Tab/Section**:
+{{#each formLayout.fields}}
+- [{{this.tab}} > {{this.section}}] {{this.field}} {{#if this.disabled}}(read-only){{/if}}
+{{/each}}
+{{/if}}
+
+### Business Rules
+{{#if businessRules}}
+{{#each businessRules}}
+- **{{this.name}}**: {{this.description}}
+{{/each}}
+{{else}}
+No business rules found for this entity.
+{{/if}}
+
+### Option Set Values
+{{#if optionSets}}
+{{#each optionSets}}
+**{{@key}}**: {{#each this}}{{this.label}} ({{this.value}}){{#unless @last}}, {{/unless}}{{/each}}
+{{/each}}
+{{/if}}
+
+## Instructions
+
+1. Generate test cases covering ALL acceptance criteria above.
+2. Use the entity metadata to determine valid/invalid values and required field combinations.
+3. Use the form layout to write accurate UI step actions (correct tab/section names, visible fields).
+4. Use business rules to generate tests that trigger rule conditions.
+5. Set traceability.storyId to {{storyId}} for all test cases.
+6. Set traceability.acceptanceCriteriaIds to AC ids (e.g., ["AC1"], ["AC2","AC3"]).
+7. Use type values only from: positive, negative, boundary, security, integration.
+8. Use priority values only from: P1, P2, P3.
+9. Each step must include: order, action, expected. Add data only when needed.
+10. Include a concise expectedResult summarizing the final outcome.
+11. externalKey can be any placeholder string; runtime will recompute deterministic externalKey.
+
+Return ONLY the JSON object with "testCases" array. No markdown, no explanation.

@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment files (contain secrets)
+.env
+config/environments/*.env
+!config/environments/*.env.example
+
+# Playwright
+playwright-tests/test-results/
+playwright-tests/playwright-report/
+playwright-tests/.auth/
+
+# Build / IDE
+dist/
+.vscode/settings.json
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Coverage
+coverage/

@@ -1,0 +1,71 @@
+trigger:
+  - main
+
+pr: none
+
+parameters:
+  - name: testSpec
+    displayName: Playwright spec to run
+    type: string
+    default: all
+    values:
+      - all
+      - specs/rocheAutomationAPI.spec.js
+      - specs/rocheAutomationE2EUI.spec.js
+      - specs/rocheExtensionExtnUI.spec.ts
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  nodeVersion: 20.x
+
+steps:
+  - checkout: self
+    clean: true
+
+  - task: UseNode@1
+    displayName: Use Node.js $(nodeVersion)
+    inputs:
+      version: $(nodeVersion)
+
+  - task: CmdLine@2
+    displayName: Install framework dependencies
+    inputs:
+      script: npm install --no-audit --no-fund
+      workingDirectory: $(Build.SourcesDirectory)\QA\E2E-Automation-Framework
+
+  - task: PowerShell@2
+    displayName: Prepare Playwright report directory
+    inputs:
+      targetType: inline
+      script: |
+        New-Item -ItemType Directory -Force -Path "$(Build.SourcesDirectory)\QA\E2E-Automation-Framework\playwright-report" | Out-Null
+
+  - task: CmdLine@2
+    displayName: Run Roche API tests
+    condition: or(eq('${{ parameters.testSpec }}', 'all'), eq('${{ parameters.testSpec }}', 'specs/rocheAutomationAPI.spec.js'))
+    inputs:
+      script: npm run playwright:test -- specs/rocheAutomationAPI.spec.js --project=chromium
+      workingDirectory: $(Build.SourcesDirectory)\QA\E2E-Automation-Framework
+
+  - task: CmdLine@2
+    displayName: Run Roche UI tests
+    condition: or(eq('${{ parameters.testSpec }}', 'all'), eq('${{ parameters.testSpec }}', 'specs/rocheAutomationE2EUI.spec.js'))
+    inputs:
+      script: npm run playwright:test -- specs/rocheAutomationE2EUI.spec.js --project=chromium
+      workingDirectory: $(Build.SourcesDirectory)\QA\E2E-Automation-Framework
+
+  - task: CmdLine@2
+    displayName: Run Roche extension tests
+    condition: or(eq('${{ parameters.testSpec }}', 'all'), eq('${{ parameters.testSpec }}', 'specs/rocheExtensionExtnUI.spec.ts'))
+    inputs:
+      script: npm run playwright:test -- specs/rocheExtensionExtnUI.spec.ts --project=chromium
+      workingDirectory: $(Build.SourcesDirectory)\QA\E2E-Automation-Framework
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish Playwright HTML report
+    condition: always()
+    inputs:
+      targetPath: $(Build.SourcesDirectory)\QA\E2E-Automation-Framework\playwright-report
+      artifact: roche-playwright-report

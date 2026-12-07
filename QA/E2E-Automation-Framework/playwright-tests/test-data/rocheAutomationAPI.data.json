@@ -1,0 +1,13 @@
+{
+  "lookup": {
+    "searchTerm": "video",
+    "expectedSource": "https://docs.google.com/videos/d/1Kdsreyz4y3FpyEJY5hOUOs5FSdKpT0K0kAw-o14JQ4Y/edit?scene=id.p#scene=id.p",
+    "expectedTarget": "https://m365cpi21165660.sharepoint.com/:o:/r/_layouts/15/Doc.aspx?sourcedoc=%7B06B85CFF-A45D-476C-931D-4F40462A88DF%7D&file=duplicate_OneNote&action=edit&mobileredirect=true&wdorigin=Sharepoint&wdwpf=doclib-t"
+  },
+  "createMapping": {
+    "sourceUrlTemplate": "https://docs.google.com/document/d/AutoAPITest_{timestamp}/edit",
+    "targetUrlTemplate": "https://contoso.sharepoint.com/sites/test/AutoAPITest_{timestamp}.docx",
+    "documentIdTemplate": "AutoAPITest_{timestamp}",
+    "isActive": true
+  }
+}
