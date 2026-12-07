@@ -1,0 +1,80 @@
+name: Roche Extension Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      testSpec:
+        description: Playwright spec to run
+        type: choice
+        default: specs/rocheExtensionExtnUI.spec.ts
+        options:
+          - specs/rocheExtensionExtnUI.spec.ts
+          - specs/rocheAutomationE2EUI.spec.js
+      extensionPath:
+        description: Unpacked extension directory on the runner (optional)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roche-edge-profile5
+  cancel-in-progress: false
+
+jobs:
+  extension-tests:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: QA/E2E-Automation-Framework
+    env:
+      LINK_REMEDIATION_EXTENSION_PATH: ${{ inputs.extensionPath || '' }}
+      TEST_SPEC: ${{ inputs.testSpec || 'specs/rocheExtensionExtnUI.spec.ts' }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate Edge profile and extension path
+        run: |
+          $profilePath = 'C:\Roche\EdgeAutomationProfile5'
+          if (-not (Test-Path -LiteralPath (Join-Path $profilePath 'Local State')) -or
+              -not (Test-Path -LiteralPath (Join-Path $profilePath 'Profile 5'))) {
+            throw "Prepare the Edge automation profile at $profilePath before running this workflow."
+          }
+          if (-not [string]::IsNullOrWhiteSpace($env:LINK_REMEDIATION_EXTENSION_PATH)) {
+            if (-not (Test-Path -LiteralPath (Join-Path $env:LINK_REMEDIATION_EXTENSION_PATH 'manifest.json'))) {
+              throw 'The supplied extension directory must contain manifest.json.'
+            }
+          }
+
+      - name: Install framework dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright browser dependencies
+        run: npx playwright install chromium
+
+      - name: Run Roche Playwright test
+        run: npm run playwright:test -- "$env:TEST_SPEC" --project=chromium
+        env:
+          D365_USERNAME: ${{ secrets.D365_USERNAME }}
+
+      - name: Upload Playwright reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: roche-extension-playwright-report
+          path: |
+            QA/E2E-Automation-Framework/playwright-report/
+            QA/E2E-Automation-Framework/test-results/
+          if-no-files-found: warn
