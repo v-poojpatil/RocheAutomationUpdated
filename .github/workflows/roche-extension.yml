@@ -13,7 +13,7 @@ on:
           - specs/rocheExtensionExtnUI.spec.ts
           - specs/rocheAutomationE2EUI.spec.js
       extensionPath:
-        description: Unpacked extension directory on the runner (optional)
+        description: Repository-relative unpacked extension directory
         type: string
         default: ''
 
@@ -33,7 +33,8 @@ jobs:
         shell: pwsh
         working-directory: QA/E2E-Automation-Framework
     env:
-      LINK_REMEDIATION_EXTENSION_PATH: ${{ inputs.extensionPath || '' }}
+      ROCHE_EXTENSION_CI: 'true'
+      LINK_REMEDIATION_EXTENSION_PATH: ${{ inputs.extensionPath || vars.LINK_REMEDIATION_EXTENSION_PATH || 'extensions/roche-link-redirector' }}
       TEST_SPEC: ${{ inputs.testSpec || 'specs/rocheExtensionExtnUI.spec.ts' }}
 
     steps:
@@ -45,18 +46,35 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Validate Edge profile and extension path
+      - name: Prepare hosted extension and authentication
+        env:
+          PLAYWRIGHT_AUTH_STATE: ${{ secrets.LINK_REMEDIATION_STORAGE_STATE }}
         run: |
-          $profilePath = 'C:\Roche\EdgeAutomationProfile5'
-          if (-not (Test-Path -LiteralPath (Join-Path $profilePath 'Local State')) -or
-              -not (Test-Path -LiteralPath (Join-Path $profilePath 'Profile 5'))) {
-            throw "Prepare the Edge automation profile at $profilePath before running this workflow."
+          $env:ROCHE_BROWSER_USER_DATA_DIR = Join-Path $env:RUNNER_TEMP 'roche-extension-profile'
+          $env:LINK_REMEDIATION_STORAGE_STATE_PATH = Join-Path $env:RUNNER_TEMP 'roche-extension-auth.json'
+          "ROCHE_BROWSER_USER_DATA_DIR=$env:ROCHE_BROWSER_USER_DATA_DIR" >> $env:GITHUB_ENV
+          "LINK_REMEDIATION_STORAGE_STATE_PATH=$env:LINK_REMEDIATION_STORAGE_STATE_PATH" >> $env:GITHUB_ENV
+          $extensionPath = [System.IO.Path]::GetFullPath(
+            (Join-Path $env:GITHUB_WORKSPACE $env:LINK_REMEDIATION_EXTENSION_PATH))
+          if (-not (Test-Path -LiteralPath (Join-Path $extensionPath 'manifest.json'))) {
+            throw 'Add the approved unpacked extension to the repository and set extensionPath or the LINK_REMEDIATION_EXTENSION_PATH repository variable to its directory.'
           }
-          if (-not [string]::IsNullOrWhiteSpace($env:LINK_REMEDIATION_EXTENSION_PATH)) {
-            if (-not (Test-Path -LiteralPath (Join-Path $env:LINK_REMEDIATION_EXTENSION_PATH 'manifest.json'))) {
-              throw 'The supplied extension directory must contain manifest.json.'
-            }
+          "LINK_REMEDIATION_EXTENSION_PATH=$extensionPath" >> $env:GITHUB_ENV
+          if ([string]::IsNullOrWhiteSpace($env:PLAYWRIGHT_AUTH_STATE)) {
+            throw 'Configure the LINK_REMEDIATION_STORAGE_STATE repository secret with an approved test-account Playwright storage state.'
           }
+          try {
+            $state = $env:PLAYWRIGHT_AUTH_STATE | ConvertFrom-Json -ErrorAction Stop
+          } catch {
+            throw 'LINK_REMEDIATION_STORAGE_STATE must contain valid Playwright storage-state JSON.'
+          }
+          if ($null -eq $state -or
+              -not ($state.PSObject.Properties.Name -contains 'cookies') -or
+              -not ($state.PSObject.Properties.Name -contains 'origins')) {
+            throw 'The storage state must contain cookies and origins arrays.'
+          }
+          [System.IO.File]::WriteAllText($env:LINK_REMEDIATION_STORAGE_STATE_PATH,
+            $env:PLAYWRIGHT_AUTH_STATE, [System.Text.UTF8Encoding]::new($false))
 
       - name: Install framework dependencies
         run: npm install --no-audit --no-fund
@@ -78,3 +96,13 @@ jobs:
             QA/E2E-Automation-Framework/playwright-report/
             QA/E2E-Automation-Framework/test-results/
           if-no-files-found: warn
+          retention-days: 7
+
+      - name: Remove temporary authentication and profile
+        if: ${{ always() }}
+        run: |
+          foreach ($path in @($env:LINK_REMEDIATION_STORAGE_STATE_PATH, $env:ROCHE_BROWSER_USER_DATA_DIR)) {
+            if (-not [string]::IsNullOrWhiteSpace($path) -and (Test-Path -LiteralPath $path)) {
+              Remove-Item -LiteralPath $path -Recurse -Force
+            }
+          }
