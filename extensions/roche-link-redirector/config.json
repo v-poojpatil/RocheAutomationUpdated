@@ -1,0 +1,123 @@
+{
+  "version": 7,
+  "enableRecheckOption": false,
+  "cache": {
+    "positiveTtlMinutes": 360,
+    "negativeTtlMinutes": 30
+  },
+  "reporting": {
+    "enabled": false
+  },
+  "redirection": {
+    "disableMinutes": 60
+  },
+  "help": [
+    {
+      "label": "About Link redirector",
+      "url": "https://go.roche.com/GoogleLinkRedirection",
+      "description": "Find more Information about the Roche Link Redirector."
+    },
+    {
+      "label": "Get support",
+      "url": "https://go.roche.com/GoogleLinkRedirectionSupport",
+      "description": "Contact IT support"
+    }
+  ],
+  "cacheTelemetry": {
+    "enabled": true,
+    "flushIntervalMinutes": 60
+  },
+  "rules": [
+    {
+      "host": "docs.google.com",
+      "pathPattern": "^/(document|spreadsheets|presentation|videos|drawings)/(u/[0-9]+/)?d/[^/]+"
+    },
+    {
+      "host": "docs.google.com",
+      "pathPattern": "^/forms/(u/[0-9]+/)?d/(e/)?[^/]+"
+    },
+    {
+      "host": "forms.gle",
+      "pathPattern": "^/[^/]+"
+    },
+    {
+      "host": "sites.google.com",
+      "pathPattern": "^/(u/[0-9]+/)?d/[^/]+"
+    },
+    {
+      "host": "sites.google.com",
+      "pathPattern": "^/(view/[^/]+|[^/]+/[^/]+)"
+    },
+    {
+      "host": "www.appsheet.com",
+      "pathPattern": "^/start/[^/]+"
+    },
+    {
+      "host": "appsheet.com",
+      "pathPattern": "^/start/[^/]+"
+    },
+    {
+      "host": "script.google.com",
+      "pathPattern": "^/(u/[0-9]+/)?d/[^/]+"
+    },
+    {
+      "host": "script.google.com",
+      "pathPattern": "^/home/projects/[^/]+"
+    },
+    {
+      "host": "script.google.com",
+      "pathPattern": "^/macros/s/[^/]+/(exec|dev)"
+    },
+    {
+      "host": "chat.google.com",
+      "pathPattern": "^/(room|space)/[^/]+"
+    },
+    {
+      "host": "mail.google.com",
+      "pathPattern": "^/chat/u/[^/]+/(room|space)/[^/]+"
+    },
+    {
+      "host": "drive.google.com",
+      "pathPattern": "^/(file/(u/[0-9]+/)?d/|drive/folders/|folder/d/)[^/]+"
+    },
+    {
+      "host": "www.google.com",
+      "pathPattern": "^/maps/d/(viewer|edit)/?$"
+    },
+    {
+      "host": "drive.google.com",
+      "pathPattern": "^/drive/u/[^/]+/folders/[^/]+"
+    },
+    {
+      "host": "drive.google.com",
+      "pathPattern": "^/drive/(u/[^/]+/)?shared-drives/[^/]+"
+    },
+    {
+      "host": "docs.google.com",
+      "pathPattern": "^/a/[^/]+/(document|spreadsheets|presentation|videos|drawings)/(u/[0-9]+/)?d/[^/]+"
+    },
+    {
+      "host": "docs.google.com",
+      "pathPattern": "^/a/[^/]+/forms/(u/[0-9]+/)?d/(e/)?[^/]+"
+    },
+    {
+      "host": "drive.google.com",
+      "pathPattern": "^/a/[^/]+/(file/(u/[0-9]+/)?d/|drive/(u/[^/]+/)?folders/|folder/d/)[^/]+"
+    },
+    {
+      "host": "drive.google.com",
+      "pathPattern": "^/(a/[^/]+/)?(open|uc)$"
+    }
+  ],
+  "interstitials": [
+    {
+      "host": "accounts.google.com",
+      "params": ["continue", "followup"]
+    },
+    {
+      "host": "access.workspace.google.com",
+      "params": ["continue"]
+    }
+  ],
+  "_notes": "Packaged bootstrap and fallback configuration. The extension fetches the API's copy from env.json apiBase + /config/config.json with the user's token every 6 hours + 1-60 minutes, and uses it only when its 'version' is higher than the configuration in use. Increase 'version' on every change, or clients ignore it. 'host' is matched case-insensitively against the URL hostname; 'pathPattern' is a JS regex tested against the case-preserving URL pathname with trailing slashes removed, before document-ID canonicalization. Only https URLs are considered. IMPORTANT: when you add/remove a host in either 'rules' or 'interstitials', also update host_permissions in manifest.json because remote configuration cannot grant browser permissions. 'redirection.disableMinutes' (1-1440, default 60) is how long link redirection stays off when a user switches it off in the popup; then it turns on again by itself. 'help' is the list of links on the popup's Help page: [{ 'label': text, 'url': https URL }], shown in this order. Environment values (API base URL, Entra sign-in) are in the extension's env.json, not here."
+}

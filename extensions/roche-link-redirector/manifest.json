@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Roche Google Link Redirector",
+  "version": "2.8.0",
+  "minimum_chrome_version": "102",
+  "description": "Redirects migrated Google Workspace document links to their new Microsoft 365 (SharePoint / OneDrive) location.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6R5uzoE25iZu0OdReQ5QtrVZewfT1OTKtZXjSIuK8niqQTajGTAqxuU0zt9LLLTrcXpW29WJLAZUAm98PeLKPWONVP9v1Qw1hMWkM1Z69OFG2pQBoTcGz3VdzS5OXsYlUFsYK7BPOkqQsCusrEC5yuD5l8D0FqFcvZTNdzTdaOeXioIyW0QKh+n5FLv6YdrLu8LQD5ccPKDE/1ks4wyJk/bMNL7kErC6kPWsWuJgCt62z4Xa9n/3TS7p7C8ElezznlFre3j1x3eDqdtUrb2bRs60B13F0JneIot7SuEn4gKLyKb5d3tCsoOoMSsLm5O4mqq1O8A2V5QJozW84W52kQIDAQAB",
+  "permissions": [
+    "tabs",
+    "webNavigation",
+    "storage",
+    "identity",
+    "alarms",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "https://docs.google.com/*",
+    "https://www.google.com/maps/d/*",
+    "https://forms.gle/*",
+    "https://sites.google.com/*",
+    "https://www.appsheet.com/*",
+    "https://appsheet.com/*",
+    "https://script.google.com/*",
+    "https://chat.google.com/*",
+    "https://mail.google.com/*",
+    "https://drive.google.com/*",
+    "https://accounts.google.com/*",
+    "https://access.workspace.google.com/*",
+    "https://szn-tst-movelinkremedia-app-api.azurewebsites.net/*",
+    "https://szn-tst-movelinkremedia-app-api.azurewebsites.net/*",
+    "https://api-test.linkred.roche.com/*",
+    "https://api.linkred.roche.com/*",
+    "https://login.microsoftonline.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Roche Google Link Redirector",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

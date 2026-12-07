@@ -9,6 +9,13 @@ The GitHub Actions workflow at `.github/workflows/roche-extension.yml` uses
 Edge profile or reuse its installed extensions. Local test runs continue to use
 the existing Edge Profile 5 setup.
 
+The repository includes Roche Google Link Redirector version `2.8.0` under
+`extensions/roche-link-redirector`, imported from `extension-071226.zip`. Only
+runtime files are included; no browser profile or authentication state was copied.
+The original manifest public key is retained to preserve the extension ID. Its
+supplied `env.json` points to `szn-tst-movelinkremedia-app-api.azurewebsites.net`;
+confirm this is the intended test environment before running authenticated tests.
+
 ### Required Setup
 
 1. Make the approved unpacked Roche Google Link Redirector extension available

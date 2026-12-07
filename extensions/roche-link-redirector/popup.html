@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roche Google Link Redirector</title>
+    <script src="popup-theme.js"></script>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-soft: #f4f6f9;
+        --info-bg: #eaf1fd;
+        --success-bg: #e8f5ec;
+        --warning-bg: #fdf4e3;
+        --danger-bg: #fdecec;
+        --border: #d9dde3;
+        --text: #1b2430;
+        --text-muted: #4f5b69;
+        --accent: #0b41cd;
+        --accent-hover: #0a36aa;
+        --accent-fg: #ffffff;
+        --success: #1e8a3e;
+        --warning: #b26b00;
+        --danger: #c62828;
+        --focus: #0b41cd;
+      }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #1e2228;
+        --surface: #262b33;
+        --surface-soft: #2c323b;
+        --info-bg: #1f3157;
+        --success-bg: #1d3a28;
+        --warning-bg: #40331b;
+        --danger-bg: #432426;
+        --border: #3d4450;
+        --text: #e8ecf1;
+        --text-muted: #aab4c0;
+        --accent: #7aa7ff;
+        --accent-hover: #9bbcff;
+        --accent-fg: #0d1626;
+        --success: #5fd07f;
+        --warning: #f3b648;
+        --danger: #ff8a80;
+        --focus: #9bbcff;
+      }
+      body {
+        font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--bg); color: var(--text);
+        width: 340px; margin: 0; padding: 16px 18px 12px;
+        font-size: 13px; line-height: 1.45;
+      }
+      [hidden] { display: none !important; }
+      h1 { font-size: 22px; line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+      h2 { font-size: 14px; margin: 0 0 8px; }
+      .subtitle { margin: 2px 0 12px; color: var(--text-muted); font-size: 13px; }
+      hr { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
+      .icon { width: 20px; height: 20px; flex: none; }
+      .icon svg { width: 100%; height: 100%; display: block; }
+      :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+      button { font: inherit; cursor: pointer; border-radius: 6px; }
+      button:disabled { opacity: .55; cursor: default; }
+      .primary { border: 0; background: var(--accent); color: var(--accent-fg); padding: 8px 14px; }
+      .primary:hover:not(:disabled) { background: var(--accent-hover); }
+      .outline {
+        display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
+        background: var(--surface); color: var(--accent); border: 1px solid var(--accent); font-weight: 600;
+      }
+      .outline .icon { width: 18px; height: 18px; }
+      .linklike { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; }
+      a { color: var(--accent); word-break: break-all; }
+
+      .forwarding { display: flex; align-items: center; gap: 10px; }
+      .forwarding .icon { width: 26px; height: 26px; }
+      .forwarding.on .icon { color: var(--success); }
+      .forwarding.off .icon { color: var(--warning); }
+      .forwarding label { flex: 1; font-weight: 600; font-size: 14px; cursor: pointer; }
+      .switch { position: relative; width: 40px; height: 22px; flex: none; }
+      .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+      .switch .track { position: absolute; inset: 0; border-radius: 11px; background: var(--border); transition: background .15s; pointer-events: none; }
+      .switch .track::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+        background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.3);
+      }
+      .switch input:checked + .track { background: var(--success); }
+      .switch input:checked + .track::after { transform: translateX(18px); }
+      .switch input:focus-visible + .track { outline: 2px solid var(--focus); outline-offset: 2px; }
+      .hint { color: var(--text-muted); font-size: 12px; margin-top: 4px; min-height: 0; }
+      .countdown { margin: 4px 0 0 36px; color: var(--warning); font-size: 12px; font-weight: 600; }
+      .hint:empty { display: none; }
+
+      .card { display: flex; gap: 10px; padding: 12px; border-radius: 8px; margin-top: 12px; background: var(--surface-soft); }
+      .card .icon { margin-top: 1px; }
+      .card .title { display: block; font-weight: 700; font-size: 14px; }
+      .card .text { margin: 2px 0 0; color: var(--text-muted); }
+      .card .actions { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+      .card.info, .card.progress { background: var(--info-bg); }
+      .card.info .icon, .card.progress .icon { color: var(--accent); }
+      .card.found, .card.done { background: var(--success-bg); }
+      .card.found .icon, .card.done .icon { color: var(--success); }
+      .card.notfound, .card.auth { background: var(--warning-bg); }
+      .card.notfound .icon, .card.auth .icon { color: var(--warning); }
+      .card.error { background: var(--danger-bg); }
+      .card.error .icon { color: var(--danger); }
+
+      .section { margin-top: 14px; }
+      .label { color: var(--text-muted); font-size: 12px; }
+      .page-name { font-size: 15px; font-weight: 600; margin: 1px 0 2px; word-break: break-word; }
+      .details { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--surface-soft); }
+      .details dt { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+      .details dt:first-child { margin-top: 0; }
+      .details dd { margin: 1px 0 0; }
+      .mono { font-family: Consolas, "Courier New", Courier, monospace; font-size: 11px; word-break: break-all; }
+
+      .nav { list-style: none; margin: 0; padding: 0; }
+      .nav button {
+        width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 10px; margin: 0;
+        background: none; border: 1px solid transparent; color: var(--text); font-weight: 600; font-size: 14px; text-align: left;
+      }
+      .nav button:hover { background: var(--surface-soft); }
+      .nav button:focus-visible { outline: none; border: 2px solid var(--focus); padding: 11px 9px; }
+      .nav .grow { flex: 1; }
+      .nav .chevron { width: 16px; height: 16px; color: var(--text-muted); }
+
+      .footer { font-size: 12px; color: var(--text-muted); }
+      .footer .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .account-details { margin-top: 6px; padding: 8px 10px; border-radius: 6px; background: var(--surface-soft); display: flex; align-items: center; gap: 8px; }
+      .account-details span { flex: 1; color: var(--text); word-break: break-all; }
+
+      .back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--accent); padding: 4px 0; font-weight: 600; }
+      .back .icon { width: 16px; height: 16px; }
+      .help-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+      .help-header .back { justify-self: start; }
+      .help-header h2 { display: flex; align-items: center; gap: 12px; font-size: 18px; margin: 0; }
+      .help-list { list-style: none; margin: 0; padding: 0; }
+      .help-list li { padding: 10px 0; border-top: 1px solid var(--border); }
+      .help-list li:first-child { border-top: 0; }
+      .help-list .item-title { font-weight: 600; display: block; }
+      .help-list .item-text { color: var(--text-muted); font-size: 12px; margin: 2px 0 6px; }
+      #helpLinks a { font-weight: 600; word-break: break-word; }
+      .service-details { display: flex; align-items: baseline; white-space: nowrap; font-size: 11px; color: var(--text-muted); }
+      .service-details #extensionVersion { flex: none; }
+      .service-details #apiBase { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+      body:has(dialog[open]) { min-height: 420px; }
+      dialog { box-sizing: border-box; max-width: 320px; max-height: calc(100vh - 32px); overflow: auto; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: 0 18px 48px rgba(0,0,0,.18); }
+      dialog::backdrop { background: rgba(0, 0, 0, .35); }
+      textarea { box-sizing: border-box; width: 100%; margin-top: 4px; font: inherit; resize: vertical; border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--surface-soft); color: var(--text); }
+      .report-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--surface); }
+      .report-actions .outline { padding: 7px 12px; }
+      #reportStatus { flex: 1; min-width: 80px; color: var(--text-muted); }
+    </style>
+  </head>
+  <body>
+    <!-- ===================== Main view ===================== -->
+    <main id="mainView">
+      <h1>Roche Google Link Redirector</h1>
+      <p class="subtitle">Open old Google links in their new location.</p>
+      <hr />
+
+      <div class="forwarding on" id="forwarding">
+        <span class="icon" id="forwardingIcon" aria-hidden="true"></span>
+        <label for="autoRedirect" id="forwardingLabel">Link redirection: <span id="forwardingState">On</span></label>
+        <span class="switch">
+          <input type="checkbox" role="switch" id="autoRedirect" checked aria-describedby="redirectCountdown saveHint" />
+          <span class="track" aria-hidden="true"></span>
+        </span>
+      </div>
+      <div class="countdown" id="redirectCountdown" role="status" hidden></div>
+      <div class="hint" id="saveHint" role="status"></div>
+
+      <div class="card progress" id="status" role="status" aria-live="polite" hidden>
+        <span class="icon" id="statusIcon" aria-hidden="true"></span>
+        <div>
+          <span class="title" id="statusTitle">Checking this page…</span>
+          <p class="text" id="statusText" hidden></p>
+          <div class="actions">
+            <button class="primary" id="redirectBtn" type="button" hidden>Open the new location</button>
+            <button class="outline" id="retryBtn" type="button" hidden>Try again</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="label">Current page</div>
+        <div class="page-name" id="pageName">…</div>
+        <button class="linklike" id="detailsToggle" type="button" aria-expanded="false" aria-controls="linkDetails">View link details</button>
+        <dl class="details" id="linkDetails" hidden>
+          <dt>Current page</dt>
+          <dd class="mono" id="currentUrl">…</dd>
+          <dt>Normalized (queried)</dt>
+          <dd class="mono" id="normalizedUrl">Not looked up</dd>
+          <dt>Status</dt>
+          <dd id="detailStatus">Checking this page…</dd>
+          <div id="targetRow" hidden>
+            <dt>New location</dt>
+            <dd class="mono"><a id="targetUrl" target="_blank" rel="noreferrer"></a></dd>
+          </div>
+        </dl>
+      </div>
+
+      <hr />
+      <ul class="nav">
+        <li>
+          <button id="troubleshootingBtn" type="button">
+            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+            <span class="grow">Help</span>
+            <span class="icon chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
+          </button>
+        </li>
+      </ul>
+
+      <div id="authRow" hidden>
+        <hr />
+        <div class="footer">
+          <div class="row" id="signedOut" hidden>
+            <span>You are currently not signed in</span>
+            <button class="primary" id="signInBtn" type="button">Sign in</button>
+          </div>
+          <div id="signedIn" hidden>
+            <div>Signed in with your Roche account</div>
+            <button class="linklike" id="accountToggle" type="button" aria-expanded="false" aria-controls="accountDetails">Account details</button>
+            <div class="account-details" id="accountDetails" hidden>
+              <span id="account"></span>
+              <button class="outline" id="signOutBtn" type="button">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <section class="subpage" id="troubleshootingView" hidden aria-labelledby="troubleshootingTitle">
+      <header class="help-header">
+        <button class="back" id="troubleshootingBack" type="button">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+          Back
+        </button>
+        <h2 id="troubleshootingTitle" tabindex="-1">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+          Help
+        </h2>
+      </header>
+      <hr />
+      <div id="helpItem" hidden>
+        <ul class="help-list" id="helpLinks"></ul>
+      </div>
+      <div class="section" id="reportSection" hidden>
+        <h2>Having trouble with a link?</h2>
+        <button class="outline" id="reportBtn" type="button" hidden>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+          Report a link problem
+        </button>
+      </div>
+      <ul class="help-list">
+        <li id="recheckSection" hidden>
+          <span class="item-title">Check this page again</span>
+          <p class="item-text">Looks up the current page again.</p>
+          <button class="outline" id="checkBtn" type="button">
+            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M19.1 16a8 8 0 1 1-1.6-9.7L20 9"/></svg></span>
+            Re-check this page
+          </button>
+        </li>
+        <li>
+          <span class="item-title">Clear the link cache</span>
+          <p class="item-text">Clears the current cache, and reloads default settings.</p>
+          <button class="outline" id="clearCacheBtn" type="button">
+            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></span>
+            Clear the link cache
+          </button>
+          <div class="hint" id="cacheHint" role="status"></div>
+        </li>
+        <li>
+          <div class="service-details"><span id="extensionVersion"></span><span id="apiBase"></span></div>
+        </li>
+      </ul>
+    </section>
+
+    <dialog id="reportDialog" aria-labelledby="reportTitle" aria-describedby="reportDescription">
+      <h2 id="reportTitle">Report a link problem</h2>
+      <p id="reportDescription">Please confirm reporting this link as an old link that should have been redirected to a new one. The link details with your signed-in account address will be reported to the admin.</p>
+      <p class="hint">Passwords and authentication tokens are not included.</p>
+      <label for="reportRemarks">Remarks (optional)</label>
+      <textarea id="reportRemarks" rows="3" maxlength="200" aria-describedby="remarksHint"></textarea>
+      <div class="hint" id="remarksHint">Up to 200 characters: letters, numbers, spaces, . , - ;</div>
+      <div class="report-actions">
+        <button class="primary" id="reportApprove" type="button">Submit</button>
+        <button class="outline" id="reportClose" type="button">Close</button>
+        <span id="reportStatus" role="status" aria-live="polite"></span>
+      </div>
+    </dialog>
+
+    <script src="common.js"></script>
+    <script src="auth.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
